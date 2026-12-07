@@ -1,0 +1,66 @@
+from typing import Any, List
+
+from base_plugin import BasePlugin, HookResult
+from ui.settings import Header, Switch, EditText
+
+
+__id__ = "autoreply"
+__name__ = "AutoReply"
+__description__ = "Automatically replies once to each private chat."
+__author__ = "makskp059-svg"
+__version__ = "1.0.0"
+__icon__ = "exteraPlugins/1"
+__app_version__ = ">=12.5.1"
+__sdk_version__ = ">=1.4.5.0"
+__category__ = ["chats", "tools"]
+
+DEFAULT_REPLY = "Привет! Сейчас не могу ответить, напишу позже."
+
+
+class AutoReplyPlugin(BasePlugin):
+    def on_plugin_load(self):
+        self._replied_chats = set()
+        self.add_hook("TL_updateNewMessage")
+        self.logger.info("AutoReply loaded")
+
+    def on_update_hook(self, update_name: str, account: int, update: Any) -> HookResult:
+        if update_name != "TL_updateNewMessage":
+            return HookResult()
+
+        try:
+            message = getattr(update, "message", None)
+            if message is None or bool(getattr(message, "out", False)):
+                return HookResult()
+
+            dialog_id = int(getattr(message, "dialog_id", 0))
+            if dialog_id <= 0 or not self.get_setting("enabled", True):
+                return HookResult()
+
+            reply_text = self.get_setting("reply_text", DEFAULT_REPLY)
+            if not isinstance(reply_text, str) or not reply_text.strip():
+                return HookResult()
+
+            chat_key = (int(account), dialog_id)
+            if chat_key in self._replied_chats:
+                return HookResult()
+
+            self._replied_chats.add(chat_key)
+            self.client(account).send_text(dialog_id, reply_text.strip())
+
+        except Exception:
+            self.logger.exception("AutoReply failed to process incoming message")
+
+        return HookResult()
+
+    def create_settings(self) -> List[Any]:
+        return [
+            Header(text="AutoReply"),
+            Switch(key="enabled", text="Включить автоответчик", default=True),
+            EditText(
+                key="reply_text",
+                hint="Текст автоматического ответа",
+                default=DEFAULT_REPLY,
+                multiline=True,
+                max_length=1000,
+            ),
+        ]

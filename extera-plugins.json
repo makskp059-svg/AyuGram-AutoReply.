@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "name": "AyuGram AutoReply",
+  "description": "Personal auto-reply plugin for private chats.",
+  "author": "makskp059-svg",
+  "plugins": [
+    {
+      "id": "autoreply",
+      "name": "AutoReply",
+      "description": "Automatically replies once to each private chat.",
+      "author": "makskp059-svg",
+      "version": "1.0.0",
+      "icon": "exteraPlugins/1",
+      "app_version": ">=12.5.1",
+      "sdk_version": ">=1.4.5.0",
+      "category": [
+        "chats",
+        "tools"
+      ],
+      "file": "AutoReply.plugin",
+      "sha256": "219709e69aa1e638888f0733f25598562cd47803e0d280ecc80733fb2f93b5f6",
+      "size": 2267,
+      "updated_at": "2026-12-07T10:16:51Z"
+    }
+  ]
+}
